@@ -13,8 +13,8 @@ The manuscript is **not** hosted in this repository. It is published open access
 
 | | |
 | --- | --- |
-| **Zenodo** | |
-| **ResearchGate** | |
+| **Zenodo** | Swanagon, D. (2026). The Boundary Replaces Infinity II: The Withdrawal Principle for the Advection, Wave, Laplace, Poisson, Heat and Viscous Burgers Equations (Version 1). Zenodo. https://doi.org/10.5281/zenodo.25438011 |
+| **ResearchGate** | https://www.researchgate.net/publication/419610454_The_Boundary_Replaces_Infinity_II_The_Withdrawal_Principle_for_the_Advection_Wave_Laplace_Poisson_Heat_and_Viscous_Burgers_Equations |
 
 This repository contains only the experiments behind the paper's appendices and their recorded output, so that any claim in the paper can be re-run and checked independently.
 
