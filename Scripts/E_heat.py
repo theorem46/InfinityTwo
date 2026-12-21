@@ -43,12 +43,12 @@ def stepped(V, K):
 
 def certify_classical(path):
     tree = ast.parse(open(path).read())
-    mods = {n.names[0].name if isinstance(n, ast.Import) else n.module for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom))}
+    mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
     return mods <= {'math'}
 
 def mutant(old, new):
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exchange_core.py')).read()
-    if src.count(old) != 1: raise RuntimeError(f'fault anchor not found once: {old!r}')
+    if src.count(old) != 1: return None                                      # the anchor is gone: no fault was injected
     ns = {}; exec(compile(src.replace(old, new), 'exchange_core_mutant', 'exec'), ns); return ns
 
 def main():
@@ -62,6 +62,7 @@ def main():
             u, ops = X.heat_read(V, k); reads.append(u)
             w, wops = X.path_weights(M, k)
             nz = [d for d in range(M) if w[d]]; pairs = sum(1 for d in nz if 0 < d < M - d); singles = len(nz) - 2 * pairs
+            f9b += (wops != (k // 2 + 1) + (k + 1) // 2 + 3 * (k // 2) + max(k.bit_length(), 1) + len(nz))   # path weights: one sum per path count and per mirrored one, 3 per step of the recurrence, 2^k, one division per weight
             f9b += (ops - wops != M * (singles + 2 * pairs + (singles + pairs) - 1))    # one product per distinct weight, one sum per mirrored pair, one per further term
             if k >= 1:
                 per = (ops - wops) / M
@@ -144,6 +145,7 @@ def main():
     rf = random.Random(9)
     for desc, old, new in faults:
         ns = mutant(old, new); caught = False
+        if ns is None: chk(f'E.13 fault caught: {desc}', False, 'not injected: anchor not found once'); continue
         for _ in range(30):
             M = rf.randint(3, 16); V = [F(rf.randint(-30, 30)) for _ in range(M)]; ref = stepped(V, 2 * M)
             try:

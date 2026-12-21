@@ -45,12 +45,12 @@ def stepped(phi0, K):
 
 def certify_classical(path):
     tree = ast.parse(open(path).read())
-    mods = {n.names[0].name if isinstance(n, ast.Import) else n.module for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom))}
+    mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
     return mods <= {'math'}
 
 def mutant(old, new):
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exchange_core.py')).read()
-    if src.count(old) != 1: raise RuntimeError(f'fault anchor not found once: {old!r}')
+    if src.count(old) != 1: return None                                      # the anchor is gone: no fault was injected
     ns = {}; exec(compile(src.replace(old, new), 'exchange_core_mutant', 'exec'), ns); return ns
 
 def asserted(nu, M):
@@ -172,6 +172,7 @@ def main():
     rf = random.Random(13)
     for desc, old, new in faults:
         ns = mutant(old, new); caught = False
+        if ns is None: chk(f'F.11 fault caught: {desc}', False, 'not injected: anchor not found once'); continue
         for _ in range(30):
             M = rf.randint(4, 14); phi0 = [F(rf.randint(1, 40)) for _ in range(M)]; ref = stepped(phi0, 2 * M)
             try:
